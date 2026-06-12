@@ -89,20 +89,22 @@ public class ControladorJuego {
             if (coef < 0) {
                 jugador.perderVida();
             } else if (coef > 0) {
-                avion.recibirDano(avion.getEnergia() * coef);
+                double dano = avion.getEnergia() * coef;
+                if (Math.abs(coef - 0.20) < 0.001) dano = Math.max(dano, 5.0);
+                if (Math.abs(coef - 0.40) < 0.001) dano = Math.max(dano, 10.0);
+                avion.recibirDano(dano);
             }
         }
         explosiones.clear();
     }
     
-    public void moverAvion(Direccion dir) {
-        if (dir == Direccion.IZQUIERDA) avion.moverIzquierda();
-        else                            avion.moverDerecha();
+    public void moverAvion(boolean derecha) {
+        avion.setPasoHorizontal(derecha ? avion.getVelocidad() : -avion.getVelocidad());
+        avion.mover();
     }
 
     public void cambiarAltitud(boolean subir) {
-        if (subir) avion.subir();
-        else       avion.bajar();
+        avion.moverVertical(subir ? avion.getVelocidad() : -avion.getVelocidad());
     }
 
 
