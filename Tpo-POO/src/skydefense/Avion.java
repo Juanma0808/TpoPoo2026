@@ -7,7 +7,6 @@ public class Avion extends UnidadVoladora {
     public static final double POS_MIN     = 0;
     public static final double POS_MAX     = 1000;
     public static final double ENERGIA_MAX = 100;
-
     private double energia;
     private double pasoHorizontal;
 
@@ -27,7 +26,6 @@ public class Avion extends UnidadVoladora {
         if (posicionX < POS_MIN) posicionX = POS_MIN;
     }
 
-    /** Mueve el avión verticalmente. Valor positivo = subir, negativo = bajar. */
     public void moverVertical(double valor) {
         altitud += valor;
         if (altitud > ALTITUD_MAX) altitud = ALTITUD_MAX;
@@ -41,7 +39,6 @@ public class Avion extends UnidadVoladora {
     }
 
     public void setPasoHorizontal(double paso) { this.pasoHorizontal = paso; }
-
     public boolean estaDestruido() { return energia <= 0; }
     public double  getEnergia()    { return energia; }
 

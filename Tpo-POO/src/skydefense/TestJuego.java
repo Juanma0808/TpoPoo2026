@@ -21,7 +21,6 @@ public class TestJuego {
         testEscuadronMaximo4Activos();
         testAvanzarNivelSuma300();
         testUnidadVoladoraHerencia();
-
         resumen();
     }
 

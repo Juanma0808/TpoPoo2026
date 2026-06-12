@@ -46,12 +46,12 @@ public class Main {
 
     private static void procesarAccion(ControladorJuego controlador, String accion) {
         switch (accion) {
-            case "a": controlador.moverAvion(false); break;
-            case "d": controlador.moverAvion(true);  break;
+            case "a": controlador.moverAvion(false);                break;
+            case "d": controlador.moverAvion(true);                 break;
             case "w": controlador.cambiarAltitud(true);             break;
             case "s": controlador.cambiarAltitud(false);            break;
             case "n": simularHastaNivel(controlador);               break;
-            case "":  /* Enter: avanza sin mover */                 break;
+            case "":                                                break;
             default:
                 System.out.println("Accion no reconocida: '" + accion + "' (usa a/d/w/s/n/Enter/q)");
         }
@@ -66,7 +66,6 @@ public class Main {
         System.out.println("----------------------------------");
     }
 
-    // Corre ticks automáticamente hasta que se pasa de nivel o el juego termina.
     private static void simularHastaNivel(ControladorJuego controlador) {
         int nivelAntes = controlador.getNivelActual().getNumero();
         int ticks = 0;
