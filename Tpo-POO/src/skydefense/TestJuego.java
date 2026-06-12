@@ -28,20 +28,22 @@ public class TestJuego {
     // El avion no puede pasar de 5000 ni bajar de 1000 metros.
     private static void testAvionLimitesAltitud() {
         Avion avion = new Avion();
-        for (int i = 0; i < 50; i++) avion.subir();
+        for (int i = 0; i < 50; i++) avion.moverVertical(avion.getVelocidad());
         chequear("Altitud maxima 5000", avion.getAltitud() == Avion.ALTITUD_MAX);
 
-        for (int i = 0; i < 200; i++) avion.bajar();
+        for (int i = 0; i < 200; i++) avion.moverVertical(-avion.getVelocidad());
         chequear("Altitud minima 1000", avion.getAltitud() == Avion.ALTITUD_MIN);
     }
 
     // El avion no puede salirse de la pantalla.
     private static void testAvionLimitesPosicion() {
         Avion avion = new Avion();
-        for (int i = 0; i < 100; i++) avion.moverIzquierda();
+        avion.setPasoHorizontal(-avion.getVelocidad());
+        for (int i = 0; i < 100; i++) avion.mover();
         chequear("Posicion no menor a 0", avion.getPosicionX() == Avion.POS_MIN);
 
-        for (int i = 0; i < 100; i++) avion.moverDerecha();
+        avion.setPasoHorizontal(avion.getVelocidad());
+        for (int i = 0; i < 100; i++) avion.mover();
         chequear("Posicion no mayor a 1000", avion.getPosicionX() == Avion.POS_MAX);
     }
 

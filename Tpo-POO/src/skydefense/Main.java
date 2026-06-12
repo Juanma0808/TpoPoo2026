@@ -46,8 +46,8 @@ public class Main {
 
     private static void procesarAccion(ControladorJuego controlador, String accion) {
         switch (accion) {
-            case "a": controlador.moverAvion(Direccion.IZQUIERDA);  break;
-            case "d": controlador.moverAvion(Direccion.DERECHA);    break;
+            case "a": controlador.moverAvion(false); break;
+            case "d": controlador.moverAvion(true);  break;
             case "w": controlador.cambiarAltitud(true);             break;
             case "s": controlador.cambiarAltitud(false);            break;
             case "n": simularHastaNivel(controlador);               break;
