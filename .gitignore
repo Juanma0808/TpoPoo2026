@@ -1,0 +1,12 @@
+# Archivos compilados - se generan automaticamente, no van en el repo
+out/
+*.class
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# IntelliJ
+.idea/
+*.iml
