@@ -1,31 +1,28 @@
 package skydefense;
 
-public class Dron {
+/**
+ * Dron enemigo que atraviesa la pantalla a altitud fija y lanza misiles.
+ * Hereda de UnidadVoladora. Depende de Direccion (enum) y crea Misil por dependencia.
+ */
+public class Dron extends UnidadVoladora {
 
     public static final double POS_MIN = 0;
     public static final double POS_MAX = 1000;
-
-    private static final double VELOCIDAD_BASE      = 40;
+    private static final double VELOCIDAD_BASE       = 40;
     private static final double VELOCIDAD_MISIL_BASE = 60;
-    private static final double ALTITUD_MIN_VUELO   = 1000;
-    private static final double ALTITUD_MAX_VUELO   = 5000;
-
-    private int id;
+    private static final double ALTITUD_MIN_VUELO    = 1000;
+    private static final double ALTITUD_MAX_VUELO    = 5000;
+    private final int id;
     private Direccion direccion;
-    private double posicionX;
-    private double altitud;
-    private double velocidad;
-    private double velocidadCaidaMisil;
-    private boolean activo;
+    private double    velocidadCaidaMisil;
 
-    public Dron(int id, double multiplicadorVelocidad) {
-        this.id = id;
-        this.velocidad           = VELOCIDAD_BASE * multiplicadorVelocidad;
-        this.velocidadCaidaMisil = VELOCIDAD_MISIL_BASE * multiplicadorVelocidad;
-        this.activo = false;
+    public Dron(int id, double multiplicadorDron, double multiplicadorMisil) {
+        this.id                  = id;
+        this.velocidad           = VELOCIDAD_BASE * multiplicadorDron;
+        this.velocidadCaidaMisil = VELOCIDAD_MISIL_BASE * multiplicadorMisil;
+        this.activo              = false;
     }
 
-    // Cada dron comienza su recorrido desde un extremo aleatorio de la pantalla.
     public void activarDron() {
         activo = true;
         if (Math.random() < 0.5) {
@@ -38,7 +35,9 @@ public class Dron {
         altitud = ALTITUD_MIN_VUELO + Math.random() * (ALTITUD_MAX_VUELO - ALTITUD_MIN_VUELO);
     }
 
+    @Override
     public void mover() {
+        if (!activo) return;
         if (direccion == Direccion.DERECHA) {
             posicionX += velocidad;
         } else {
@@ -47,9 +46,7 @@ public class Dron {
     }
 
     public boolean completoRecorrido() {
-        if (direccion == Direccion.DERECHA) {
-            return posicionX >= POS_MAX;
-        }
+        if (direccion == Direccion.DERECHA) return posicionX >= POS_MAX;
         return posicionX <= POS_MIN;
     }
 
@@ -57,12 +54,8 @@ public class Dron {
         return new Misil(posicionX, altitud, velocidadCaidaMisil);
     }
 
-    public void desactivar() {
-        activo = false;
-    }
+    public void desactivar() { activo = false; }
 
-    public boolean isActivo()    { return activo; }
-    public int getId()           { return id; }
-    public double getPosicionX() { return posicionX; }
-    public double getAltitud()   { return altitud; }
+    public int       getId()        { return id; }
+    public Direccion getDireccion() { return direccion; }
 }

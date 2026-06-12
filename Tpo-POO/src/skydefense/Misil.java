@@ -1,52 +1,54 @@
 package skydefense;
 
-public class Misil {
+/**
+ * Misil lanzado por un Dron. Hereda de UnidadVoladora.
+ * Cae en línea recta y explota al alcanzar su altitud de detonación.
+ * La altitud de detonación es aleatoria entre 1200 y 4500 m,
+ * y siempre se garantiza que sea inferior a la altitud de lanzamiento.
+ */
+public class Misil extends UnidadVoladora {
 
-    // La altitud de detonacion es aleatoria entre 1200 y 4500 metros.
     public static final double DETONACION_MIN = 1200;
     public static final double DETONACION_MAX = 4500;
 
-    private double posicionX;
-    private double altitudActual;
-    private double altitudDetonacion;
-    private double velocidadCaida;
-    private boolean activo;
+    private final double velocidadCaida;
+    private final double altitudDetonacion;
 
     public Misil(double posicionX, double altitudInicial, double velocidadCaida) {
-        this.posicionX        = posicionX;
-        this.altitudActual    = altitudInicial;
-        this.velocidadCaida   = velocidadCaida;
-        this.altitudDetonacion = DETONACION_MIN + Math.random() * (DETONACION_MAX - DETONACION_MIN);
-        this.activo           = true;
+        this.posicionX     = posicionX;
+        this.altitud       = altitudInicial;
+        this.velocidad     = velocidadCaida;
+        this.velocidadCaida = velocidadCaida;
+        this.activo        = true;
+        double maxDet = Math.min(DETONACION_MAX, altitudInicial - velocidadCaida);
+        if (maxDet < DETONACION_MIN) maxDet = DETONACION_MIN;
+        this.altitudDetonacion = DETONACION_MIN + Math.random() * (maxDet - DETONACION_MIN);
     }
 
-    // El misil desciende en linea recta (no tiene guia).
-    public void caer() {
-        altitudActual -= velocidadCaida;
-        if (altitudActual < 0) {
-            altitudActual = 0;
+    private void caer() {
+        altitud -= velocidadCaida;
+        if (altitud < 0) altitud = 0;
+    }
+
+    @Override
+    public void mover() {
+        caer();
+    }
+
+    public Explosion actualizar(Avion avion) {
+        if (!activo) return null;
+        caer();
+        if (altitud <= altitudDetonacion) {
+            activo = false;
+            double dx       = posicionX - avion.getPosicionX();
+            double dy       = altitud   - avion.getAltitud();
+            double distancia = Math.sqrt(dx * dx + dy * dy);
+            return new Explosion(distancia);
         }
+        return null;
     }
 
-    public boolean debeDetonar() {
-        return altitudActual <= altitudDetonacion;
-    }
-
-    public Explosion explotar(double distanciaAlAvion) {
-        activo = false;
-        return new Explosion(distanciaAlAvion);
-    }
-
-    // Distancia en linea recta entre el misil y el avion.
-    public double distanciaA(Avion avion) {
-        double dx = posicionX - avion.getPosicionX();
-        double dy = altitudActual - avion.getAltitud();
-        return Math.sqrt(dx * dx + dy * dy);
-    }
-
-    public boolean isActivo()            { return activo; }
-    public double getPosicionX()         { return posicionX; }
-    public double getAltitudActual()     { return altitudActual; }
-    public double getAltitudDetonacion() { return altitudDetonacion; }
     public double getVelocidadCaida()    { return velocidadCaida; }
+    public double getAltitudDetonacion() { return altitudDetonacion; }
+    public double getAltitudActual()     { return altitud; }
 }

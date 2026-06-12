@@ -4,7 +4,6 @@ public class Jugador {
 
     public static final int VIDAS_INICIALES   = 3;
     public static final int PUNTOS_VIDA_EXTRA  = 1000;
-
     private int puntaje;
     private int vidas;
     private int proximaVidaExtra;
@@ -15,7 +14,6 @@ public class Jugador {
         proximaVidaExtra = PUNTOS_VIDA_EXTRA;
     }
 
-    // Suma puntos y otorga una vida extra cada vez que se alcanzan 1000 puntos.
     public void sumarPuntos(int puntos) {
         if (puntos <= 0) {
             return;

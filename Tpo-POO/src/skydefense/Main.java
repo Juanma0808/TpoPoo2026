@@ -5,8 +5,8 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
-        Juego juego = new Juego();
-        juego.iniciarJuego();
+        ControladorJuego controlador = new ControladorJuego();
+        controlador.iniciarJuego();
 
         Scanner scanner = new Scanner(System.in);
 
@@ -15,8 +15,8 @@ public class Main {
         System.out.println("==================================");
         mostrarControles();
 
-        while (!juego.juegoTerminado()) {
-            mostrarEstado(juego);
+        while (!controlador.juegoTerminado()) {
+            mostrarEstado(controlador);
             System.out.print("Accion: ");
 
             if (!scanner.hasNextLine()) {
@@ -31,35 +31,27 @@ public class Main {
                 break;
             }
 
-            procesarAccion(juego, accion);
-            juego.actualizarJuego();
+            boolean simulo = accion.equals("n");
+            procesarAccion(controlador, accion);
+
+            // Solo avanzar un tick si no se simuló (evita doble actualización).
+            if (!simulo) {
+                controlador.actualizarJuego();
+            }
         }
 
-        mostrarResultadoFinal(juego);
+        mostrarResultadoFinal(controlador);
         scanner.close();
     }
 
-    private static void procesarAccion(Juego juego, String accion) {
-        ControladorJuego controlador = juego.getControlador();
+    private static void procesarAccion(ControladorJuego controlador, String accion) {
         switch (accion) {
-            case "a":
-                controlador.moverAvion(Direccion.IZQUIERDA);
-                break;
-            case "d":
-                controlador.moverAvion(Direccion.DERECHA);
-                break;
-            case "w":
-                controlador.cambiarAltitud(true);
-                break;
-            case "s":
-                controlador.cambiarAltitud(false);
-                break;
-            case "n":
-                simularHastaNivel(juego);
-                break;
-            case "":
-                // Enter vacio: avanza un turno sin mover el avion.
-                break;
+            case "a": controlador.moverAvion(Direccion.IZQUIERDA);  break;
+            case "d": controlador.moverAvion(Direccion.DERECHA);    break;
+            case "w": controlador.cambiarAltitud(true);             break;
+            case "s": controlador.cambiarAltitud(false);            break;
+            case "n": simularHastaNivel(controlador);               break;
+            case "":  /* Enter: avanza sin mover */                 break;
             default:
                 System.out.println("Accion no reconocida: '" + accion + "' (usa a/d/w/s/n/Enter/q)");
         }
@@ -74,34 +66,35 @@ public class Main {
         System.out.println("----------------------------------");
     }
 
-    // Corre ticks automaticamente hasta que se pasa de nivel o el juego termina.
-    private static void simularHastaNivel(Juego juego) {
-        int nivelAntes = juego.getNivelActual().getNumero();
+    // Corre ticks automáticamente hasta que se pasa de nivel o el juego termina.
+    private static void simularHastaNivel(ControladorJuego controlador) {
+        int nivelAntes = controlador.getNivelActual().getNumero();
         int ticks = 0;
-        System.out.println("[Simulando turno hasta el siguiente nivel...]");
-        while (!juego.juegoTerminado() && juego.getNivelActual().getNumero() == nivelAntes) {
-            juego.actualizarJuego();
+        System.out.println("[Simulando hasta el siguiente nivel...]");
+        while (!controlador.juegoTerminado()
+                && controlador.getNivelActual().getNumero() == nivelAntes) {
+            controlador.actualizarJuego();
             ticks++;
         }
         System.out.println("[Simulacion completa en " + ticks + " ticks]");
     }
 
-    private static void mostrarEstado(Juego juego) {
+    private static void mostrarEstado(ControladorJuego controlador) {
         System.out.println();
-        System.out.println(juego.getNivelActual() + " | " + juego.getJugador());
-        System.out.println(juego.getAvion());
-        System.out.println("Drones activos: " + juego.getEscuadronActual().getActivos().size()
-                + " | Misiles en el aire: " + juego.getControlador().cantidadMisilesActivos());
+        System.out.println(controlador.getNivelActual() + " | " + controlador.getJugador());
+        System.out.println(controlador.getAvion());
+        System.out.println("Drones activos: " + controlador.getEscuadronActual().getActivos().size()
+                + " | Misiles en el aire: " + controlador.cantidadMisilesActivos());
     }
 
-    private static void mostrarResultadoFinal(Juego juego) {
+    private static void mostrarResultadoFinal(ControladorJuego controlador) {
         System.out.println();
         System.out.println("========== FIN DEL JUEGO ==========");
-        if (juego.juegoTerminado()) {
+        if (controlador.juegoTerminado()) {
             System.out.println("El avion fue derribado.");
         }
-        System.out.println("Puntaje final: " + juego.getJugador().getPuntaje());
-        System.out.println("Nivel alcanzado: " + juego.getNivelActual().getNumero());
+        System.out.println("Puntaje final: " + controlador.getJugador().getPuntaje());
+        System.out.println("Nivel alcanzado: " + controlador.getNivelActual().getNumero());
         System.out.println("===================================");
     }
 }
