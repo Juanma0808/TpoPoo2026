@@ -13,6 +13,7 @@ public class ControladorJuego {
 
     private static final int DRONES_POR_ESCUADRON = 10;
     private static final int PUNTOS_POR_NIVEL      = 300;
+    public  static final int NIVELES_PARA_GANAR    = 5;
     private Nivel            nivelActual;
     private Jugador          jugador;
     private List<Escuadron>  escuadron;
@@ -21,6 +22,8 @@ public class ControladorJuego {
     private List<Misil>      misiles;
     private List<Explosion>  explosiones;
     private int              tickActual;
+    private int totalExplosiones = 0;
+    private final List<double[]> posicionesExplosiones = new ArrayList<>();
 
     public ControladorJuego() {
         nivelActual  = new Nivel();
@@ -32,7 +35,10 @@ public class ControladorJuego {
         tickActual   = 0;
     }
 
-    public void iniciarJuego() {
+    public void iniciarJuego(int nivelInicial) {
+        for (int i = 1; i < nivelInicial; i++) {
+            nivelActual.incrementarDificultad();
+        }
         crearEscuadron();
     }
 
@@ -80,22 +86,25 @@ public class ControladorJuego {
 
     public void procesarExplosiones() {
         for (Explosion exp : explosiones) {
-            int    puntos = exp.calcularPuntaje();
-            double coef   = exp.calcularDano();
+            int puntos = exp.calcularPuntaje();
+            int coef   = exp.calcularDano();
 
-            if (puntos > 0) {
-                jugador.sumarPuntos(puntos);
-            }
+            if (puntos > 0) jugador.sumarPuntos(puntos);
             if (coef < 0) {
                 jugador.perderVida();
             } else if (coef > 0) {
-                double dano = avion.getEnergia() * coef;
-                if (Math.abs(coef - 0.20) < 0.001) dano = Math.max(dano, 5.0);
-                if (Math.abs(coef - 0.40) < 0.001) dano = Math.max(dano, 10.0);
+                int dano = avion.getEnergia() * coef / 100;
+                if (coef == 20) dano = Math.max(dano, 5);
+                if (coef == 40) dano = Math.max(dano, 10);
                 avion.recibirDano(dano);
             }
+            posicionesExplosiones.add(new double[]{exp.getPosX(), exp.getAltitud()});
         }
         explosiones.clear();
+    }
+    
+    public void limpiarExplosiones() {
+        posicionesExplosiones.clear();
     }
     
     public void moverAvion(boolean derecha) {
@@ -104,23 +113,34 @@ public class ControladorJuego {
     }
 
     public void cambiarAltitud(boolean subir) {
-        avion.moverVertical(subir ? avion.getVelocidad() : -avion.getVelocidad());
+        // El rango vertical (4000) es 4× el horizontal (1000), se escala para igual sensación
+        double paso = avion.getVelocidad() * (Avion.ALTITUD_MAX - Avion.ALTITUD_MIN)
+                                           / (Avion.POS_MAX    - Avion.POS_MIN);
+        avion.moverVertical(subir ? paso : -paso);
     }
 
 
+    public boolean victoriaAlcanzada() {
+        return nivelActual.getNumero() > NIVELES_PARA_GANAR && verificarNivelSuperado();
+    }
+
     public boolean juegoTerminado() {
-        return avion.estaDestruido() || !jugador.estaVivo();
+        return avion.estaDestruido() || !jugador.estaVivo() || victoriaAlcanzada();
     }
 
     public int cantidadMisilesActivos() { return misiles.size(); }
 
 
-    public Nivel           getNivelActual()     { return nivelActual; }
-    public Jugador         getJugador()         { return jugador; }
-    public Avion           getAvion()           { return avion; }
-    public List<Escuadron> getEscuadron()       { return escuadron; }
-    public Escuadron       getEscuadronActual() { return escuadronActual; }
-
+    public Nivel           getNivelActual()          { return nivelActual; }
+    public Jugador         getJugador()              { return jugador; }
+    public Avion           getAvion()                { return avion; }
+    public List<Escuadron> getEscuadron()            { return escuadron; }
+    public Escuadron       getEscuadronActual()      { return escuadronActual; }
+    public List<Misil>     getMisiles()              { return misiles; }
+    public List<Explosion> getExplosiones()          { return explosiones; }
+    public int getTotalExplosiones()                 { return totalExplosiones; }
+    public List<double[]> getPosicionesExplosiones() { return posicionesExplosiones; }
+    
     private void crearEscuadron() {
         escuadronActual = new Escuadron(
             DRONES_POR_ESCUADRON,
@@ -143,7 +163,8 @@ public class ControladorJuego {
     }
 
     private int calcularIntervalo(double frecuenciaDisparo) {
-        int intervalo = (int) Math.round(10.0 / frecuenciaDisparo);
+        // 140 ticks × 48ms/tick ≈ 6.7 segundos entre salvas al nivel 1
+        int intervalo = (int) Math.round(140.0 / frecuenciaDisparo);
         return Math.max(1, intervalo);
     }
 }

@@ -8,8 +8,8 @@ public class Dron extends UnidadVoladora {
 
     public static final double POS_MIN = 0;
     public static final double POS_MAX = 1000;
-    private static final double VELOCIDAD_BASE       = 40;
-    private static final double VELOCIDAD_MISIL_BASE = 60;
+    private static final double VELOCIDAD_BASE       = 5.0;
+    private static final double VELOCIDAD_MISIL_BASE = 60.0;
     private static final double ALTITUD_MIN_VUELO    = 1000;
     private static final double ALTITUD_MAX_VUELO    = 5000;
     private final int id;

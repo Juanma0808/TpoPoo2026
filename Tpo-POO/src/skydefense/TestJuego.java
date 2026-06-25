@@ -56,25 +56,25 @@ public class TestJuego {
 
     // Daño (coeficiente) y puntaje segun cada rango de distancia.
     private static void testExplosionDanioYPuntaje() {
-        // distancia > 150: 40 puntos, sin daño
-        Explosion lejos = new Explosion(200);
+        // distancia > 150: 40 puntos, sin daño (coef 0)
+        Explosion lejos = new Explosion(200, 0, 0);
         chequear("Dist 200 -> 40 puntos",  lejos.calcularPuntaje() == 40);
-        chequear("Dist 200 -> sin daño",   lejos.calcularDano()    == 0.0);
+        chequear("Dist 200 -> sin daño",   lejos.calcularDano()    == 0);
 
-        // distancia 80-150: 20 puntos, coeficiente 0.20
-        Explosion media = new Explosion(100);
+        // distancia 80-150: 20 puntos, coeficiente 20
+        Explosion media = new Explosion(100, 0, 0);
         chequear("Dist 100 -> 20 puntos",  media.calcularPuntaje() == 20);
-        chequear("Dist 100 -> coef 0.20",  Math.abs(media.calcularDano() - 0.20) < 0.0001);
+        chequear("Dist 100 -> coef 20",    media.calcularDano()    == 20);
 
-        // distancia 20-80: 0 puntos, coeficiente 0.40
-        Explosion cerca = new Explosion(50);
+        // distancia 20-80: 0 puntos, coeficiente 40
+        Explosion cerca = new Explosion(50, 0, 0);
         chequear("Dist 50 -> 0 puntos",    cerca.calcularPuntaje() == 0);
-        chequear("Dist 50 -> coef 0.40",   Math.abs(cerca.calcularDano() - 0.40) < 0.0001);
+        chequear("Dist 50 -> coef 40",     cerca.calcularDano()    == 40);
 
         // distancia < 20: pierde vida (coeficiente -1)
-        Explosion muyCerca = new Explosion(10);
+        Explosion muyCerca = new Explosion(10, 0, 0);
         chequear("Dist 10 -> 0 puntos",    muyCerca.calcularPuntaje() == 0);
-        chequear("Dist 10 -> pierde vida", muyCerca.calcularDano()    == -1.0);
+        chequear("Dist 10 -> pierde vida", muyCerca.calcularDano()    == -1);
     }
 
     // Al alcanzar 1000 puntos gana una vida extra.
@@ -137,7 +137,7 @@ public class TestJuego {
     // Avanzar de nivel otorga 300 puntos y sube el numero de nivel.
     private static void testAvanzarNivelSuma300() {
         ControladorJuego controlador = new ControladorJuego();
-        controlador.iniciarJuego();
+        controlador.iniciarJuego(1);
         int puntajeAntes = controlador.getJugador().getPuntaje();
         controlador.avanzarNivel();
         chequear("Avanzar nivel suma 300 puntos",
